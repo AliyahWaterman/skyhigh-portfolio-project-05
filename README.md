@@ -6,21 +6,11 @@ A production-style monitoring stack deployed on AWS to give a team real-time vis
 
 ## Architecture
 
+![Architecture diagram](architecture.svg)
+
 Prometheus scrapes system metrics from Node Exporter on the target server (`skyhigh-target`) every 15 seconds over the private VPC network. Grafana, running alongside Prometheus on the monitoring server (`skyhigh-monitor`), visualizes that data and evaluates alert rules against it — firing to a webhook when thresholds are crossed. A separate CloudWatch alarm independently watches the monitoring server's own CPU and emails via SNS if it goes down or gets overloaded, so the "watcher" itself is being watched.
 
-skyhigh-target (EC2) skyhigh-monitor (EC2)
-┌────────────────────┐ ┌─────────────────────┐
-│ Node Exporter │ scraped every │ Prometheus :9090 │
-│ :9100 │◄───15s──────────│ │
-│ (system metrics) │ │ Grafana :3000 │
-└────────────────────┘ │ (dashboards+alerts) │
-└──────────┬───────────┘
-│ alert fires
-▼
-Webhook (webhook.site)
-
-AWS CloudWatch ──watches monitor CPU──► Alarm ──fires──► SNS ──► Email
-
+Prometheus scrapes system metrics from Node Exporter on the target server (`skyhi
 
 ## Tech stack
 
